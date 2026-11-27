@@ -68,6 +68,10 @@ Outputnya berbentuk `base64:...`. Salin utuh — nanti dimasukkan ke Render.
 
 ## 3. Deploy lewat Render Blueprint
 
+0. Pintasan: klik **[Deploy ke Render](https://render.com/deploy?repo=https://github.com/Azharmaulanadzakki/smart-feeding)**
+   (Render akan meminta login dulu, lalu langsung menampilkan form Blueprint repo ini).
+   Atau lewat dashboard seperti langkah 1 di bawah.
+
 1. Buka <https://dashboard.render.com/blueprints>.
 2. **New Blueprint Instance** → hubungkan akun GitHub → pilih repo
    `Azharmaulanadzakki/smart-feeding`.
