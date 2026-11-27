@@ -253,7 +253,8 @@ $files = new RecursiveIteratorIterator(
 );
 
 foreach ($files as $file) {
-    $relative = substr($file->getPathname(), strlen($staging) + 1);
+    // Server hosting memakai Linux: paksa separator '/' di dalam arsip.
+    $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($staging) + 1));
 
     if ($file->isDir()) {
         $zip->addEmptyDir($relative);
