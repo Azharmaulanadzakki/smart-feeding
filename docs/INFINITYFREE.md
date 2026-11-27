@@ -95,6 +95,52 @@ Paket diuji dengan PHP built-in server yang meniru document root `htdocs/`:
 | `/build/assets/app-*.css` | `200` (aset Vite terlayani dari root) |
 | `/dashboard` tanpa login | `302` ke login |
 
+## Jika login terasa lambat
+
+Hal ini **biasanya bukan salah konfigurasi `.env`**. Penyebab yang paling sering
+pada shared hosting gratis:
+
+1. **Permintaan pertama setelah upload** — Laravel mengompilasi seluruh Blade
+   ke `storage/framework/views`. Di lokal butuh ±0,8 detik; di hosting gratis
+   bisa beberapa detik. Buka halaman 2–3 kali, biasanya langsung cepat.
+2. **`storage/` tidak writable** — Blade dikompilasi ulang setiap request.
+   Cek lewat File Manager: `storage/`, `storage/framework/`, `storage/framework/views/`,
+   `storage/logs/`, dan `bootstrap/cache/` harus `755`/`777`.
+3. **CPU/MySQL hosting gratis** — kuota CPU bersama membuat bootstrap PHP dan
+   query lebih lambat daripada Laragon di komputer Anda.
+4. **Session berbasis file** — Livewire mengirim beberapa request berurutan
+   dan file session dikunci; di disk jaringan ini bisa terasa lambat.
+
+### Cara mengukur dengan tepat
+
+Upload `dist/speedtest.php` ke `htdocs/`, lalu buka:
+
+```text
+https://<subdomain-anda>.infinityfreeapp.com/speedtest.php?token=<INSTALL_TOKEN>&email=budi@smartfeeding.test
+```
+
+Contoh hasil di lokal (sebagai pembanding):
+
+```text
+Bootstrap + autoload           0.638 detik
+Dashboard summary              0.027 detik
+Render Blade dashboard         0.801 detik
+Total query: 13
+query terlama: ~1,9 ms
+writable: YA
+```
+
+Cara membaca hasilnya:
+
+| Baris yang lambat | Artinya | Tindakan |
+|---|---|---|
+| `Bootstrap + autoload` > 3 detik | Hosting/IO lambat | Bukan bug aplikasi; tunggu atau pindah paket hosting |
+| `Render Blade` > 2 detik & `writable: TIDAK` | Blade dikompilasi terus | chmod `storage/` dan `bootstrap/cache/` |
+| Query terlama > 500 ms | MySQL hosting lambat / index belum terpasang | Kirim output ke saya untuk dianalisis |
+| Semua < 1 detik, tapi UI tetap lama | Jaringan / Livewire AJAX | Cek tab Network di DevTools |
+
+**Hapus `speedtest.php` setelah selesai** karena file ini dapat login sebagai user demo.
+
 ## Batasan
 
 - Session berbasis file; bisa ter-reset bila hosting membersihkan `storage/`.
