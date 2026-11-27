@@ -7,6 +7,9 @@ menggunakan identitas visual *Professional Ocean Blue*.
 > Seluruh perintah pakan saat ini dijalankan oleh **SimulatorDevice**.
 > Sistem tidak pernah mengklaim bahwa pakan fisik benar-benar diberikan.
 
+> **Akses publik (demo):** <https://smart-feeding.onrender.com> — deploy gratis
+> dengan Render + TiDB Cloud Starter. Panduan lengkap: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 ## Tampilan
 
 | Dashboard | Simulasi Pakan |
@@ -177,6 +180,7 @@ tests/                         # unit + feature test
 | [`docs/DATA-STRUCTURES.md`](docs/DATA-STRUCTURES.md) | 7 struktur data: algoritma, kompleksitas, penerapan nyata |
 | [`docs/USAGE.md`](docs/USAGE.md) | Panduan penggunaan per role |
 | [`docs/TESTING.md`](docs/TESTING.md) | Cakupan dan hasil pengujian |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Deploy gratis Render + TiDB Cloud, variabel lingkungan, troubleshooting |
 
 ---
 

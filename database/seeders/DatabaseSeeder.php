@@ -31,6 +31,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Entrypoint produksi menjalankan seeder pada setiap boot.
+        // Guard ini membuat seeder idempoten: tidak menggandakan data demo
+        // setelah redeploy atau restart, dan tidak menimpa data pengguna.
+        if (User::query()->exists()) {
+            $this->command?->info('Seeder dilewati: data pengguna sudah ada.');
+
+            return;
+        }
+
         $admin = User::create([
             'name' => 'Admin Smart Feeding',
             'email' => 'admin@smartfeeding.test',
