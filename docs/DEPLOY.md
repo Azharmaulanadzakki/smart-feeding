@@ -87,6 +87,13 @@ Outputnya berbentuk `base64:...`. Salin utuh — nanti dimasukkan ke Render.
 | `DB_USERNAME` | `<prefix>.root` |
 | `DB_PASSWORD` | Password yang digenerate |
 
+**Kartu kredit tidak diperlukan.** Dokumentasi TiDB menyatakan persis:
+*"No credit card is required to get started."* Render menampilkan paket Free
+sebagai `$0/month` / *"Deploy for free"*, dan dokumentasinya juga membahas
+kondisi workspace yang *belum* memiliki payment method — artinya akun dan
+service gratis bisa dibuat tanpa kartu. Kartu baru diperlukan hanya bila Anda
+sengaja menambah instance gratis TiDB ke-6 ke atas atau upgrade ke paket berbayar.
+
 Variabel lain (`APP_ENV`, `MYSQL_ATTR_SSL_CA`, `DB_PORT=4000`, dll.) sudah diisi
 otomatis oleh Blueprint. **Jangan hapus `MYSQL_ATTR_SSL_CA`** — TiDB menolak
 koneksi tanpa TLS.
@@ -134,7 +141,7 @@ Profil setelah Anda selesai demonstrasi.
 | Halaman putih / aset 404 | Build Vite gagal. Lihat log build; pastikan `npm ci` dan `npm run build` sukses. |
 | Load pertama sangat lama | Free Render berhenti setelah idle. Normal — tunggu 30–60 detik. Upgrade ke paid bila ingin selalu aktif. |
 | Redirect ke `http://` | `APP_URL` belum https atau trusted proxy tidak aktif. Perbarui `APP_URL` di Render. |
-| Session logout sendiri | Render memakai filesystem ephemeral; session file hilang saat redeploy. Untuk demo ini dapat diterima. |
+| Session logout sendiri | Render memakai filesystem ephemeral; session file hilang saat **spin-down setelah 15 menit idle**, restart, maupun redeploy. Untuk demo ini dapat diterima. |
 
 ---
 
@@ -142,7 +149,8 @@ Profil setelah Anda selesai demonstrasi.
 
 - **Sleep**: Render free menghentikan instance setelah idle; tidak cocok untuk
   layanan yang harus merespons instan sepanjang waktu.
-- **Session berbasis file**: akan ter-reset saat container restart/redeploy.
+- **Session berbasis file**: akan ter-reset saat service spin-down (15 menit idle),
+  restart, atau redeploy — bukan hanya saat redeploy seperti di server lokal.
 - **Database publik**: aman untuk demo, tapi untuk produksi sebaiknya batasi
   IP / pakai private endpoint dan ganti semua kredensial demo.
 - **Belum ada MQTT/ESP32 nyata**: perangkat masih disimulasikan lewat
