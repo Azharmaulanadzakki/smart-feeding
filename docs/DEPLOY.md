@@ -66,40 +66,42 @@ Outputnya berbentuk `base64:...`. Salin utuh — nanti dimasukkan ke Render.
 
 ---
 
-## 3. Deploy lewat Render Blueprint
+## 3. Deploy manual di Render (paling aman tanpa kartu)
 
-0. Pintasan: klik **[Deploy ke Render](https://render.com/deploy?repo=https://github.com/Azharmaulanadzakki/smart-feeding)**
-   (Render akan meminta login dulu, lalu langsung menampilkan form Blueprint repo ini).
-   Atau lewat dashboard seperti langkah 1 di bawah.
+> **Jika muncul modal "Add Card", klik `Cancel`.** Itu halaman untuk *paid
+> instance* — bukan syarat membuat web service gratis. Jangan isi kartu.
 
-1. Buka <https://dashboard.render.com/blueprints>.
-2. **New Blueprint Instance** → hubungkan akun GitHub → pilih repo
-   `Azharmaulanadzakki/smart-feeding`.
-3. Render akan mendeteksi `render.yaml` di root repo. Pilih branch `main`.
-4. Isi variabel yang bertanda *sync: false*:
+1. Buka <https://dashboard.render.com/> → **New → Web Service**.
+   (Bukan **New Blueprint Instance** — jalur itulah yang kadang membawa Anda
+   ke halaman kartu.)
+2. Hubungkan GitHub → pilih repo `Azharmaulanadzakki/smart-feeding` → branch `main`.
+3. **Language / Runtime → Docker.** Render akan otomatis memakai `Dockerfile`
+   di root repo.
+4. **Compute plan → `Free`** (0.1 CPU / 512 MB, `$0/month`).
+   Jangan pilih `starter`, `0.5c-512mb`, atau plan lain yang berbayar.
+5. **Advanced → Health Check Path:** `/up`.
+6. **Advanced → Environment Variables:** tambahkan semua baris ini.
 
 | Key | Nilai |
 |---|---|
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
 | `APP_KEY` | Hasil `php artisan key:generate --show` |
-| `APP_URL` | `https://smart-feeding.onrender.com` (sesuaikan bila nama sudah dipakai orang lain) |
+| `APP_URL` | `https://smart-feeding.onrender.com` (sesuaikan bila nama sudah dipakai) |
+| `LOG_CHANNEL` | `stderr` |
+| `CACHE_STORE` | `file` |
+| `SESSION_DRIVER` | `file` |
+| `QUEUE_CONNECTION` | `sync` |
+| `DB_CONNECTION` | `mysql` |
 | `DB_HOST` | Host TiDB dari langkah 1 |
+| `DB_PORT` | `4000` |
 | `DB_DATABASE` | `test` |
-| `DB_USERNAME` | `<prefix>.root` |
+| `DB_USERNAME` | `<prefix>.root` — **prefix wajib** |
 | `DB_PASSWORD` | Password yang digenerate |
+| `MYSQL_ATTR_SSL_CA` | `/etc/ssl/certs/ca-certificates.crt` — **jangan dihapus** |
 
-**Kartu kredit tidak diperlukan.** Dokumentasi TiDB menyatakan persis:
-*"No credit card is required to get started."* Render menampilkan paket Free
-sebagai `$0/month` / *"Deploy for free"*, dan dokumentasinya juga membahas
-kondisi workspace yang *belum* memiliki payment method — artinya akun dan
-service gratis bisa dibuat tanpa kartu. Kartu baru diperlukan hanya bila Anda
-sengaja menambah instance gratis TiDB ke-6 ke atas atau upgrade ke paket berbayar.
-
-Variabel lain (`APP_ENV`, `MYSQL_ATTR_SSL_CA`, `DB_PORT=4000`, dll.) sudah diisi
-otomatis oleh Blueprint. **Jangan hapus `MYSQL_ATTR_SSL_CA`** — TiDB menolak
-koneksi tanpa TLS.
-
-5. Klik **Apply**. Build Docker pertama memakan waktu beberapa menit.
-6. Pantau **Logs**. Urutan suksesnya:
+7. Klik **Deploy Web Service**. Build pertama memakan waktu beberapa menit.
+8. Pantau **Logs**. Urutan suksesnya:
 
 ```text
 Package discovery complete
@@ -110,10 +112,32 @@ Seeder dilewati / Seeding ...
 frankenphp run --config /etc/caddy/Caddyfile
 ```
 
-7. Buka URL Render. Halaman login harus tampil dengan CSS dan grafik yang benar.
+9. Buka URL Render. Halaman login harus tampil dengan CSS dan grafik yang benar.
 
 Render akan otomatis build ulang setiap kali ada push ke `main`. Restart manual:
 **Service → Manual Deploy → Deploy latest commit**.
+
+**Kartu kredit tidak diperlukan.** Dokumentasi TiDB menyatakan persis:
+*"No credit card is required to get started."* Render menampilkan paket Free
+sebagai `$0/month` / *"Deploy for free"*, dan dokumentasinya juga membahas
+kondisi workspace yang *belum* memiliki payment method — artinya akun dan
+service gratis bisa dibuat tanpa kartu. Kartu baru diperlukan hanya bila Anda
+sengaja menambah instance gratis TiDB ke-6 ke atas atau upgrade ke paket berbayar.
+
+### Jalur alternatif: Blueprint
+
+Jika lebih suka sekali klik:
+**[Deploy ke Render](https://render.com/deploy?repo=https://github.com/Azharmaulanadzakki/smart-feeding)**
+→ pilih `main` → isi 5 variabel `sync: false` (`APP_KEY`, `APP_URL`, `DB_HOST`,
+`DB_USERNAME`, `DB_PASSWORD`) → **Apply**. `render.yaml` sudah berisi
+`plan: free` dan variabel lainnya. Jika form tetap meminta kartu, kembali ke
+jalur manual di atas.
+
+### Jika sudah terlanjur membuat service berbayar
+
+Hapus service itu (**Settings → Delete Service**), lalu buat ulang dari langkah 1.
+Mengganti plan lewat **Compute → Edit → Free** juga bisa, tetapi membuat ulang
+lebih bersih untuk demo ini.
 
 ---
 

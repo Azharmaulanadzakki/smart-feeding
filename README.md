@@ -10,7 +10,8 @@ menggunakan identitas visual *Professional Ocean Blue*.
 > **Akses publik (demo):** <https://smart-feeding.onrender.com> — deploy gratis
 > dengan Render + TiDB Cloud Starter. Panduan lengkap: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 >
-> [Deploy ke Render (gratis)](https://render.com/deploy?repo=https://github.com/Azharmaulanadzakki/smart-feeding)
+> Modal **Add Card** di Render hanya untuk *paid instance* — klik **Cancel**, lalu
+> buat Web Service manual dengan compute plan **Free** (lihat `docs/DEPLOY.md`).
 
 ## Tampilan
 
