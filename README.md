@@ -7,11 +7,12 @@ menggunakan identitas visual *Professional Ocean Blue*.
 > Seluruh perintah pakan saat ini dijalankan oleh **SimulatorDevice**.
 > Sistem tidak pernah mengklaim bahwa pakan fisik benar-benar diberikan.
 
-> **Akses publik (demo):** <https://smart-feeding.onrender.com> — deploy gratis
-> dengan Render + TiDB Cloud Starter. Panduan lengkap: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+> **Deploy tanpa kartu kredit:** dua jalur tersedia — Render Free manual dengan
+> TiDB Cloud Starter ([`docs/DEPLOY.md`](docs/DEPLOY.md)) atau InfinityFree
+> PHP + MySQL dengan paket upload-ready ([`docs/INFINITYFREE.md`](docs/INFINITYFREE.md)).
 >
 > Modal **Add Card** di Render hanya untuk *paid instance* — klik **Cancel**, lalu
-> buat Web Service manual dengan compute plan **Free** (lihat `docs/DEPLOY.md`).
+> buat Web Service manual dengan compute plan **Free**.
 
 ## Tampilan
 
@@ -184,6 +185,7 @@ tests/                         # unit + feature test
 | [`docs/USAGE.md`](docs/USAGE.md) | Panduan penggunaan per role |
 | [`docs/TESTING.md`](docs/TESTING.md) | Cakupan dan hasil pengujian |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Deploy gratis Render + TiDB Cloud, variabel lingkungan, troubleshooting |
+| [`docs/INFINITYFREE.md`](docs/INFINITYFREE.md) | Deploy PHP+MySQL tanpa kartu kredit, paket upload-ready, installer web |
 
 ---
 

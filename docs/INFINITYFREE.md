@@ -1,0 +1,105 @@
+# Deploy ke InfinityFree (tanpa kartu kredit)
+
+InfinityFree menyediakan PHP 8.4 + MySQL 8.0 gratis permanen, tanpa kartu
+kredit dan tanpa iklan. Karena tidak ada SSH/Composer di hosting, repo ini
+menyediakan builder yang menghasilkan paket **upload-ready** berisi vendor
+produksi, aset Vite yang sudah di-build, dan installer sekali pakai.
+
+Situs resmi: <https://infinityfree.net/> — pada halaman utamanya tertulis:
+*"No credit card required, no hidden fees. Just free hosting."*
+
+## 1. Bangun paket (di komputer lokal)
+
+```bash
+cd C:\laragon\www\smart_feeder
+mkdir -p build/prod-vendor
+cp composer.json composer.lock build/prod-vendor/
+cd build/prod-vendor
+php C:\laragon\bin\composer\composer.phar install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts
+cd ..\..
+php scripts/build-infinityfree.php
+```
+
+Hasil:
+
+- `dist/smart-feeding-infinityfree.zip` (~11 MB) — di-upload ke hosting.
+- `dist/infinityfree-info.txt` — berisi `APP_KEY`, `INSTALL_TOKEN`, dan URL installer.
+
+Builder juga menyalin `routes/` dan menyesuaikan `index.php` agar berjalan
+langsung dari document root `htdocs/` InfinityFree. Cache ENV lokal sengaja
+dihapus agar hosting membaca `.env` yang baru.
+
+## 2. Siapkan hosting
+
+1. Daftar di <https://dash.infinityfree.com/register> (cukup email, tanpa kartu).
+2. Buat **subdomain**, misalnya `smartfeedingyourname.infinityfreeapp.com`.
+3. Buka **MySQL Databases** → buat database baru → catat:
+   host, nama database, username, dan password.
+
+## 3. Upload & konfigurasi
+
+1. Extract ZIP, lalu upload **semua isi** folder ke direktori `htdocs/`.
+   Boleh lewat File Manager online atau FTP.
+2. Edit `.env` di `htdocs/`:
+
+```dotenv
+APP_URL=https://<subdomain-anda>.infinityfreeapp.com
+DB_HOST=<host MySQL dari panel>
+DB_DATABASE=<nama database>
+DB_USERNAME=<username database>
+DB_PASSWORD=<password database>
+```
+
+`APP_KEY` dan `INSTALL_TOKEN` sudah diisi oleh builder — jangan diubah.
+
+3. Lewat File Manager, pastikan `storage/` dan `bootstrap/cache/` writable
+   (chmod `755` atau `777`).
+
+## 4. Install database
+
+Buka:
+
+```text
+https://<subdomain-anda>.infinityfreeapp.com/install.php?token=<INSTALL_TOKEN>
+```
+
+Token ada di `dist/infinityfree-info.txt` dan di baris `INSTALL_TOKEN` pada
+`.env`. Installer menjalankan `migrate --force` lalu `db:seed --force`.
+
+Tambahkan `&seed=0` bila hanya ingin migrasi tanpa data demo. Jika seeder
+terputus karena batas waktu hosting, buka ulang URL yang sama — seeder punya
+guard idempoten sehingga tidak menggandakan data.
+
+**Setelah berhasil, hapus `install.php` dari `htdocs/`.**
+
+## 5. Uji
+
+Buka URL utama dan login:
+
+| Role | Email | Kata sandi |
+|---|---|---|
+| Peternak | `budi@smartfeeding.test` | `password` |
+| Admin | `admin@smartfeeding.test` | `password` |
+| Teknisi | `agus@smartfeeding.test` | `password` |
+
+## Verifikasi lokal yang sudah dilakukan
+
+Paket diuji dengan PHP built-in server yang meniru document root `htdocs/`:
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `/install.php?token=...&seed=0` | `200` |
+| `/install.php?token=salah` | `403` |
+| `/install.php?token=...` (dengan seeder) | `200`, seeder dilewati bila data ada |
+| `/login` | `200` |
+| `/build/assets/app-*.css` | `200` (aset Vite terlayani dari root) |
+| `/dashboard` tanpa login | `302` ke login |
+
+## Batasan
+
+- Session berbasis file; bisa ter-reset bila hosting membersihkan `storage/`.
+- Tidak ada antrean worker; jadwal otomatis perlu cron panel hosting (tidak
+  tersedia di paket gratis). Simulasi manual lewat UI tetap berfungsi.
+- Seeder demo membuat akun dengan kata sandi `password` — ganti setelah
+  demonstrasi bila situs dibagikan publik.
+- `install.php` **wajib dihapus** setelah instalasi.
