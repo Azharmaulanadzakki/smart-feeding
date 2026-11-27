@@ -127,6 +127,28 @@ ke `storage/logs/laravel.log`). **Kembalikan ke `APP_DEBUG=false` setelah selesa
 
 **Hapus `fix-and-check.php` setelah selesai.**
 
+## Error `SQLSTATE[HY000] [1044] Access denied ... to database`
+
+InfinityFree **menambahkan prefix akun** ke nama database. Di panel, daftar
+database bertuliskan misalnya `if0_43552844_smart_feeding`, bukan
+`smart_feeding`. Isi `.env` harus memakai nama lengkap itu:
+
+```dotenv
+DB_USERNAME=if0_43552844
+DB_HOST=sql306.infinityfree.com
+DB_DATABASE=if0_43552844_smart_feeding
+DB_PASSWORD=<password dari panel>
+```
+
+Setelah mengubah `.env`:
+
+1. Buka ulang `fix-and-check.php?token=<INSTALL_TOKEN>` — baris **Koneksi MySQL** harus `OK`.
+2. Buka ulang `install.php?token=<INSTALL_TOKEN>` — migrasi + seeder dijalankan ke database yang sekarang benar.
+3. Hapus kedua file diagnostics, lalu coba login.
+
+Jika masih `Access denied`, periksa `DB_PASSWORD` (copy dari panel MySQL, bukan dari
+tempat lain) dan pastikan tidak ada spasi tambahan di baris `.env`.
+
 ## Jika login terasa lambat
 
 Hal ini **biasanya bukan salah konfigurasi `.env`**. Penyebab yang paling sering
