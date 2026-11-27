@@ -95,6 +95,38 @@ Paket diuji dengan PHP built-in server yang meniru document root `htdocs/`:
 | `/build/assets/app-*.css` | `200` (aset Vite terlayani dari root) |
 | `/dashboard` tanpa login | `302` ke login |
 
+## 500 Server Error saat klik "Masuk"
+
+Jika yang muncul adalah kotak putih **"500 | Server Error"** tetapi halaman
+login masih terlihat di belakangnya, berarti halaman utama berhasil dimuat —
+yang gagal adalah **request AJAX Livewire** saat tombol Masuk ditekan.
+Penyebab paling sering: folder `storage/` belum writable, koneksi MySQL gagal,
+atau `.env` rusak setelah diedit.
+
+1. Upload `dist/fix-and-check.php` ke `htdocs/`, lalu buka:
+
+```text
+https://<subdomain-anda>.infinityfreeapp.com/fix-and-check.php?token=<INSTALL_TOKEN>
+```
+
+Skrip ini membuat + mengatur izin folder, lalu menguji bootstrap Laravel,
+koneksi MySQL, cache, dan session. Jika ada baris bertanda `GAGAL`, itu
+penyebabnya.
+
+2. Jika semua `OK` tapi login masih 500, ubah sementara di `.env`:
+
+```dotenv
+APP_DEBUG=true
+LOG_CHANNEL=single
+```
+
+Lalu coba login lagi. Laravel akan menampilkan exception lengkap (atau tulis
+ke `storage/logs/laravel.log`). **Kembalikan ke `APP_DEBUG=false` setelah selesai.**
+
+3. Cek juga menu **Error Logs** di panel InfinityFree untuk baris PHP terakhir.
+
+**Hapus `fix-and-check.php` setelah selesai.**
+
 ## Jika login terasa lambat
 
 Hal ini **biasanya bukan salah konfigurasi `.env`**. Penyebab yang paling sering
